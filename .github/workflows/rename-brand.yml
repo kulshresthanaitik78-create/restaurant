@@ -1,0 +1,29 @@
+name: Rename brand in index.html
+on:
+  push:
+    paths:
+      - '.github/workflows/rename-brand.yml'
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace name
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          s = s.replace('Hindustan Dining Club', 'Restaurant Portfolio').replace('HINDUSTAN DINING CLUB', 'RESTAURANT PORTFOLIO')
+          p.write_text(s, encoding='utf-8')
+          EOF
+      - name: Commit and push
+        run: |
+          if git diff --quiet; then echo 'No changes'; exit 0; fi
+          git config user.name 'Naitik'
+          git config user.email 'kulshresthanaitik78@gmail.com'
+          git add index.html
+          git commit -m 'Rename public brand to Restaurant Portfolio'
+          git push
